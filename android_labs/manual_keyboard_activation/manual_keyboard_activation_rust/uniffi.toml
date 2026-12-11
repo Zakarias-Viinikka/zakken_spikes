@@ -1,6 +1,0 @@
-[crate-roots]
-manual_keyboard_activation_rust = "."
-
-[crates.manual_keyboard_activation_rust.bindings.kotlin]
-package_name = "z.manual_keyboard_activation.rust"
-android = true

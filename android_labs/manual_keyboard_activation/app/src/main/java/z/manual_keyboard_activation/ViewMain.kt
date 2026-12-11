@@ -2,19 +2,30 @@ package z.manual_keyboard_activation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.lazy.items
+/*
+var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+
+Text(
+    text = text,
+    onTextLayout = { layout = it },
+    modifier = Modifier.pointerInput(Unit) {
+        detectTapGestures { pos ->
+            Log.d("tag", layout?.getOffsetForPosition(pos).toString())
+        }
+    }
+)*/
 @Composable
 fun ViewMain(modifier: Modifier = Modifier) {
     var hiddenText by remember { mutableStateOf("") }
@@ -31,8 +42,6 @@ fun ViewMain(modifier: Modifier = Modifier) {
             .fillMaxSize()
             .background(Color.White)
     ) {
-        Text("Hello World ")
-
         //Hidden text area
         OutlinedTextField(
             value = hiddenText,
