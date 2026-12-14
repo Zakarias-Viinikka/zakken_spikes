@@ -1,3 +1,4 @@
+use gloo_timers::callback::Timeout;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
@@ -25,22 +26,45 @@ pub fn AppMain() -> impl IntoView {
             .collect(),
     );
 
-    // Runs for every click that bubbles up to the container, including clicks
-    // on a textbox. The BoxCmp handler already handled those, so skip them.
+    let clicked_only_once = RwSignal::new(false);
+    // Handles clicks on both textboxes and everything else.
     let on_other_click = move |ev: leptos::ev::MouseEvent| {
-        'block: {
-            let in_textbox = ev
-                .target()
-                .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
-                .and_then(|el| el.closest(".textbox").ok().flatten())
-                .is_some();
+        clicked_only_once.update(|old| *old = !*old);
 
-            if in_textbox {
-                break 'block;
+        let timer = StoredValue::new_local(Some(Timeout::new(200, move || {
+            if clicked_only_once.get() {
+                let clicked_textbox = ev
+                    .target()
+                    .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                    .and_then(|element| element.closest(".textbox").ok().flatten());
+
+                if let Some(textbox_element) = clicked_textbox {
+                    let textbox_id = textbox_element
+                        .get_attribute("data-id")
+                        .and_then(|attribute| attribute.parse::<u64>().ok());
+
+                    if let Some(textbox_id) = textbox_id {
+                        selected_box.set(textbox_id);
+                    }
+
+                    let browser_selection = window().get_selection().ok().flatten();
+
+                    if let Some(browser_selection) = browser_selection {
+                        cursor_placement.set(browser_selection.anchor_offset() as u64);
+                    }
+
+                    receiving_input.update(|old| *old = !*old);
+                } else {
+                    receiving_input.set(false);
+                }
+
+                clicked_only_once.set(false);
             }
+        })));
 
-            // anything other than a textbox was clicked
-            receiving_input.set(false);
+        if !clicked_only_once.get() {
+            timer.set_value(None);
+            clicked_only_once.set(false)
         }
     };
 
@@ -75,12 +99,7 @@ pub fn AppMain() -> impl IntoView {
                     key=|textbox| textbox.id
                     children=move |textbox: Textbox| {
                       view! {
-                        <BoxCmp
-                            tbox= textbox
-                            cursor= cursor_placement
-                            selected_box= selected_box
-                            keyboard_status= receiving_input
-                        />
+                        <BoxCmp tbox= textbox />
                       }
                     }
                   />
@@ -91,25 +110,9 @@ pub fn AppMain() -> impl IntoView {
 }
 
 #[component]
-fn BoxCmp(
-    tbox: Textbox,
-    cursor: RwSignal<u64>,
-    selected_box: RwSignal<u64>,
-    keyboard_status: RwSignal<bool>,
-) -> impl IntoView {
+fn BoxCmp(tbox: Textbox) -> impl IntoView {
     view!(
-        <div
-            class="textbox"
-            on:click=move |_| {
-                selected_box.set(tbox.id);
-
-                if let Some(sel) = window().get_selection().ok().flatten() {
-                    cursor.set(sel.anchor_offset() as u64);
-                }
-
-                keyboard_status.update(|old| *old = !*old);
-            }
-        >
+        <div class="textbox" data-id=tbox.id.to_string()>
             {tbox.content}
         </div>
         <br/>
