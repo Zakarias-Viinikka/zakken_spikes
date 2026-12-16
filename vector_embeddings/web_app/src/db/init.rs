@@ -42,7 +42,7 @@ mod helpers {
         Ok(())
     }
 
-    fn fk_to_page_id(column_name: &str) -> ForeignKeyDef {
+    fn fk_def(column_name: &str) -> ForeignKeyDef {
         ForeignKeyDef {
             column_name: column_name.to_string(),
             referenced_table_name: TABLE_NAME_PAGE.to_string(),
@@ -73,7 +73,7 @@ mod helpers {
         let create_table_in = CreateForeignTableIn {
             table_name: TABLE_NAME_CONTENT.to_string(),
             columns,
-            foreign_keys: vec![fk_to_page_id(COLNAME_PAGE_ID)],
+            foreign_keys: vec![fk_def(COLNAME_PAGE_ID)],
         };
 
         db_helper::create_foreign_table(create_table_in).await?;
@@ -89,7 +89,7 @@ mod helpers {
         let create_table_in = CreateForeignTableIn {
             table_name: TABLE_NAME_EMBED.to_string(),
             columns,
-            foreign_keys: vec![fk_to_page_id(COLNAME_PAGE_ID)],
+            foreign_keys: vec![fk_def(COLNAME_PAGE_ID)],
         };
 
         db_helper::create_foreign_table(create_table_in).await?;
