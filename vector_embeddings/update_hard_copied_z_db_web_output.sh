@@ -2,7 +2,7 @@
 set -e
 
 SRC="$HOME/ProgStuff/z_db/db_wrapper/src/web_output"
-DST="$HOME/ProgStuff/zakken_spikes/vector_embeddings/zdb_web_output"
+DST="$HOME/ProgStuff/zakken_spikes/vector_embeddings/web_app/zdb_web_output"
 
 [ -d "$SRC" ] || { echo "missing source: $SRC"; exit 1; }
 

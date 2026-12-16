@@ -1,0 +1,14 @@
+[package]
+name = "vector_embeddings"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+console_error_panic_hook = "0.1.7"
+gloo-net = "0.6.0"
+leptos = { version = "0.8.23", features = ["csr"] }
+leptos_router = "0.8.17"
+protocol.path = "/home/zakke/ProgStuff/z_db/protocol"
+usearch = "2.26.6"
+web_internal_db.path = "/home/zakke/ProgStuff/z_db/web_internal_db"
